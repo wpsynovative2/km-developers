@@ -114,3 +114,10 @@ dialog[open] {
     animation: none;
   }
 }
+
+/* reCAPTCHA v3 badge would sit under the floating WhatsApp button / mobile
+   action bar. Hiding it is allowed because the enquiry form shows Google's
+   required notice instead (components/enquiry/EnquiryForm.tsx). */
+.grecaptcha-badge {
+  visibility: hidden;
+}

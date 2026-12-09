@@ -3,6 +3,8 @@
 import { useId, useState, type FormEvent } from "react";
 import { CircleCheck, LoaderCircle, Send } from "lucide-react";
 import { projects } from "@/lib/data";
+import { INDIAN_MOBILE_ERROR, normalizeIndianMobile } from "@/lib/phone";
+import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -11,8 +13,6 @@ interface EnquiryFormProps {
   source: string;
   tone?: "light" | "dark";
 }
-
-const PHONE_PATTERN = /^\+?[\d\s-]{10,15}$/;
 
 export default function EnquiryForm({
   defaultProject = "",
@@ -28,19 +28,21 @@ export default function EnquiryForm({
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
 
-    if (!PHONE_PATTERN.test(data.phone.trim())) {
+    const phone = normalizeIndianMobile(data.phone);
+    if (!phone) {
       setStatus("error");
-      setError("Please enter a valid phone number.");
+      setError(INDIAN_MOBILE_ERROR);
       return;
     }
 
     setStatus("submitting");
     setError("");
     try {
+      const recaptchaToken = await getRecaptchaToken();
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source, page: window.location.href }),
+        body: JSON.stringify({ ...data, phone, recaptchaToken, source, page: window.location.href }),
       });
       const result = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !result.ok) throw new Error(result.error || "Something went wrong.");
@@ -80,7 +82,12 @@ export default function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative grid gap-4">
+    <form
+      onSubmit={handleSubmit}
+      // Start loading reCAPTCHA as soon as someone starts filling the form in
+      onFocus={() => loadRecaptcha().catch(() => {})}
+      className="relative grid gap-4"
+    >
       {/* Honeypot: hidden from people, tempting for bots */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -115,6 +122,7 @@ export default function EnquiryForm({
             name="phone"
             type="tel"
             required
+            maxLength={20}
             inputMode="tel"
             autoComplete="tel"
             placeholder="+91 98765 43210"
@@ -206,6 +214,17 @@ export default function EnquiryForm({
       </button>
       <p className={`text-center text-[11px] ${dark ? "text-white/60" : "text-stone-500"}`}>
         By submitting, you agree to be contacted by KM Developers regarding your enquiry.
+        <br />
+        {/* Google requires this notice because the reCAPTCHA badge is hidden (see globals.css) */}
+        This site is protected by reCAPTCHA and the Google{" "}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+          Privacy Policy
+        </a>{" "}
+        and{" "}
+        <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline">
+          Terms of Service
+        </a>{" "}
+        apply.
       </p>
     </form>
   );

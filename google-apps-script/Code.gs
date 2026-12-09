@@ -7,7 +7,7 @@
 
 // Comma-separated list of addresses that should receive enquiry emails.
 var NOTIFY_EMAILS = 'kmdevelop@gmail.com';
-var SHEET_NAME = 'Enquiries';
+var SHEET_NAME = 'KM Enquiry Form';
 var HEADERS = ['Timestamp', 'Name', 'Phone', 'Email', 'Interested In', 'Message', 'Source', 'Page URL'];
 
 function doPost(e) {
