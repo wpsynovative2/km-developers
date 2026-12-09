@@ -11,14 +11,6 @@ const nextConfig: NextConfig = {
     qualities: [75],
     localPatterns: [{ pathname: "/images/**" }],
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
