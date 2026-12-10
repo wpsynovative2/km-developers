@@ -165,15 +165,6 @@ export default function EnquiryForm({
                 </option>
               ))}
           </optgroup>
-          <optgroup label="Completed projects">
-            {projects
-              .filter((p) => p.status === "completed")
-              .map((p) => (
-                <option key={p.slug} value={p.name}>
-                  {p.name} – {p.location}
-                </option>
-              ))}
-          </optgroup>
         </select>
       </div>
 

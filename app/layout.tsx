@@ -44,7 +44,6 @@ export const metadata: Metadata = {
   },
   description:
     "KM Developers – 50+ completed projects, 3,000+ units sold and 17+ years of building quality homes across Boisar, Naigaon and Mira-Bhayandar since 2009.",
-  icons: { icon: "/favicon.ico" },
   openGraph: {
     title: "KM Developers | Creating Timeless Destinations",
     description: "A history of building, a future of lasting value.",

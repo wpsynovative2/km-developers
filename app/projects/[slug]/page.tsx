@@ -45,6 +45,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const next = projects[(index + 1) % projects.length];
   const related = getRelatedProjects(project, 4);
   const { contact } = company;
+  const soldOut = project.status === "completed";
 
   const facts = [
     { label: "Status", value: STATUS_LABEL[project.status] },
@@ -92,7 +93,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   project.status === "ongoing" ? "bg-copper-gradient" : "bg-olive"
                 }`}
               >
-                {STATUS_LABEL[project.status]} project
+                {soldOut ? STATUS_LABEL[project.status] : `${STATUS_LABEL[project.status]} project`}
               </span>
               <h1 className="mt-4 font-serif text-4xl leading-tight font-semibold text-brown sm:text-5xl lg:text-6xl">
                 {project.name}
@@ -108,25 +109,27 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 ))}
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <EnquireButton project={project.name} source={`Project page: ${project.name}`}>
-                  Enquire about this project
-                </EnquireButton>
-                <a
-                  href={telHref(contact.phones[0])}
-                  className="inline-flex items-center gap-2 rounded-xl border border-copper bg-white/70 px-4 py-3 font-label text-sm font-bold text-copper uppercase transition hover:bg-white"
-                >
-                  <Phone className="size-4" aria-hidden /> Call
-                </a>
-                <a
-                  href={whatsappHref(contact.whatsapp, `Hi KM Developers, I'm interested in ${project.name}, ${project.location}.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#25d366] bg-white/70 px-4 py-3 font-label text-sm font-bold text-[#128c4a] uppercase transition hover:bg-white"
-                >
-                  <WhatsAppIcon className="size-4" /> WhatsApp
-                </a>
-              </div>
+              {!soldOut && (
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <EnquireButton project={project.name} source={`Project page: ${project.name}`}>
+                    Enquire about this project
+                  </EnquireButton>
+                  <a
+                    href={telHref(contact.phones[0])}
+                    className="inline-flex items-center gap-2 rounded-xl border border-copper bg-white/70 px-4 py-3 font-label text-sm font-bold text-copper uppercase transition hover:bg-white"
+                  >
+                    <Phone className="size-4" aria-hidden /> Call
+                  </a>
+                  <a
+                    href={whatsappHref(contact.whatsapp, `Hi KM Developers, I'm interested in ${project.name}, ${project.location}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#25d366] bg-white/70 px-4 py-3 font-label text-sm font-bold text-[#128c4a] uppercase transition hover:bg-white"
+                  >
+                    <WhatsAppIcon className="size-4" /> WhatsApp
+                  </a>
+                </div>
+              )}
               <p className="mt-6 text-[11px] text-stone-600">{company.visualNote}</p>
             </div>
           </div>
@@ -229,12 +232,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </div>
         </section>
 
-        <CtaBanner
-          title={`Interested in ${project.name}?`}
-          text="Share your details and our team will reach out with everything you need to know."
-          source={`Project CTA: ${project.name}`}
-          image={project.image}
-        />
+        {!soldOut && (
+          <CtaBanner
+            title={`Interested in ${project.name}?`}
+            text="Share your details and our team will reach out with everything you need to know."
+            source={`Project CTA: ${project.name}`}
+            image={project.image}
+          />
+        )}
 
         {/* Related */}
         {related.length > 0 && (

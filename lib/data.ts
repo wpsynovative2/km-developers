@@ -21,7 +21,7 @@ export const projects = projectsData as Project[];
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   ongoing: "Ongoing",
-  completed: "Completed",
+  completed: "Sold Out",
 };
 
 export function getProject(slug: string) {
